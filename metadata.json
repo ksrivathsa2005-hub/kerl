@@ -1,0 +1,8 @@
+{
+  "name": "Job Portal",
+  "description": "A comprehensive job portal platform featuring applicant registration, recruiter dashboards, job search, and admin management.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
