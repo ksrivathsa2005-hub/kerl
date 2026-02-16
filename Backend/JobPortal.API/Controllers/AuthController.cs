@@ -7,6 +7,7 @@ using System.Text;
 using JobPortal.API.Data;
 using JobPortal.API.Models;
 using JobPortal.API.DTOs;
+using JobPortal.API.Services;
 using System.Security.Cryptography;
 
 namespace JobPortal.API.Controllers
@@ -17,11 +18,13 @@ namespace JobPortal.API.Controllers
     {
         private readonly JobPortalDbContext _context;
         private readonly IConfiguration _configuration;
+        private readonly IEmailService _emailService;
 
-        public AuthController(JobPortalDbContext context, IConfiguration configuration)
+        public AuthController(JobPortalDbContext context, IConfiguration configuration, IEmailService emailService)
         {
             _context = context;
             _configuration = configuration;
+            _emailService = emailService;
         }
 
         [HttpPost("register-recruiter")]
@@ -33,14 +36,27 @@ namespace JobPortal.API.Controllers
             var recruiter = new Recruiter
             {
                 CompanyName = dto.CompanyName,
+                CompanyType = dto.CompanyType,
+                ContactNumber = dto.ContactNumber,
                 OfficialEmail = dto.OfficialEmail,
-                Username = dto.OfficialEmail, // Using email as username for simplicity
+                BusinessRegistrationNumber = dto.BusinessRegistrationNumber,
+                PANNumber = dto.PANNumber,
+                RegisteredAddress = dto.RegisteredAddress,
+                Country = dto.Country,
+                State = dto.State,
+                City = dto.City,
+                WebsiteURL = dto.WebsiteURL,
+                Username = dto.OfficialEmail,
                 PasswordHash = HashPassword(dto.Password),
-                IsActive = false // Requires admin approval as per SRS
+                IsActive = false
             };
 
             _context.Recruiters.Add(recruiter);
             await _context.SaveChangesAsync();
+
+            // Send welcome email
+            await _emailService.SendWelcomeEmail(dto.OfficialEmail, dto.CompanyName, "Recruiter");
+
             return Ok("Recruiter registered. Pending admin approval.");
         }
 
@@ -55,11 +71,27 @@ namespace JobPortal.API.Controllers
                 FullName = dto.FullName,
                 Email = dto.Email,
                 Username = dto.Email,
-                PasswordHash = HashPassword(dto.Password)
+                PasswordHash = HashPassword(dto.Password),
+                ContactNumber = dto.ContactNumber,
+                LinkedInURL = dto.LinkedInURL,
+                Address = dto.Address,
+                Degree = dto.Degree,
+                College = dto.College,
+                YearOfPassing = dto.YearOfPassing,
+                PercentageCGPA = dto.PercentageCGPA,
+                ShortBio = dto.ShortBio,
+                YearsOfExperience = dto.YearsOfExperience,
+                CurrentJobTitle = dto.CurrentJobTitle,
+                CurrentCompany = dto.CurrentCompany,
+                Skills = dto.Skills
             };
 
             _context.Applicants.Add(applicant);
             await _context.SaveChangesAsync();
+
+            // Send welcome email
+            await _emailService.SendWelcomeEmail(dto.Email, dto.FullName, "Applicant");
+
             var authResponse = GenerateAuthResponse(applicant.Username, "Applicant");
             return Ok(authResponse);
         }

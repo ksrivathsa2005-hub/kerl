@@ -60,6 +60,9 @@ namespace JobPortal.API.Migrations
                     b.Property<string>("ContactNumber")
                         .HasColumnType("longtext");
 
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("CurrentCompany")
                         .HasColumnType("longtext");
 
@@ -77,6 +80,9 @@ namespace JobPortal.API.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("JobInterests")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("LinkedInURL")
                         .HasColumnType("longtext");
 
@@ -86,6 +92,9 @@ namespace JobPortal.API.Migrations
 
                     b.Property<string>("PercentageCGPA")
                         .HasColumnType("longtext");
+
+                    b.Property<bool?>("ReceiveJobNotifications")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("ResumeUrl")
                         .HasColumnType("longtext");
@@ -125,12 +134,21 @@ namespace JobPortal.API.Migrations
                     b.Property<DateTime>("AppliedDate")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("CoverLetter")
+                        .HasColumnType("longtext");
+
                     b.Property<int>("JobId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ResumeUrl")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("StatusChangedDate")
+                        .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
 
@@ -156,8 +174,20 @@ namespace JobPortal.API.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("InterviewDate")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("InterviewMode")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("MeetingLink")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("longtext");
 
                     b.HasKey("Id");
 
@@ -174,8 +204,17 @@ namespace JobPortal.API.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("ApprovedDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Description")
                         .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("JobType")
                         .HasColumnType("longtext");
 
                     b.Property<string>("Location")
@@ -186,11 +225,17 @@ namespace JobPortal.API.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<DateTime>("PostedDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<int>("RecruiterId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("WorkMode")
                         .HasColumnType("longtext");
 
                     b.Property<double>("YearsOfExperienceRequired")
@@ -203,7 +248,7 @@ namespace JobPortal.API.Migrations
                     b.ToTable("Jobs");
                 });
 
-            modelBuilder.Entity("JobPortal.API.Models.MockInterviewQuestion", b =>
+            modelBuilder.Entity("JobPortal.API.Models.MockAnswer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -211,18 +256,1098 @@ namespace JobPortal.API.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("JobId")
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("MockSessionId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Question")
+                    b.Property<int>("QuizQuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SelectedOption")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("JobId");
+                    b.HasIndex("MockSessionId");
 
-                    b.ToTable("MockInterviewQuestions");
+                    b.HasIndex("QuizQuestionId");
+
+                    b.ToTable("MockAnswers");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.MockSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicantId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("FinalScore")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("InterviewScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("QuizScore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Suggestion")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("TabSwitchCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int?>("TotalQuestions")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicantId");
+
+                    b.HasIndex("QuizId");
+
+                    b.ToTable("MockSessions");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.MockVideo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DurationSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Feedback")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("MockSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("VideoUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MockSessionId")
+                        .IsUnique();
+
+                    b.ToTable("MockVideos");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.Quiz", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("TimePerQuestionSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Quizzes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDefault = true,
+                            TimePerQuestionSeconds = 60,
+                            Title = "Arrays & Strings Fundamentals",
+                            Topic = "Arrays"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDefault = true,
+                            TimePerQuestionSeconds = 90,
+                            Title = "Graph Theory Basics",
+                            Topic = "Graphs"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDefault = true,
+                            TimePerQuestionSeconds = 90,
+                            Title = "Dynamic Programming Patterns",
+                            Topic = "Dynamic Programming"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDefault = true,
+                            TimePerQuestionSeconds = 60,
+                            Title = "OOP Concepts & Design Principles",
+                            Topic = "OOPS"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDefault = true,
+                            TimePerQuestionSeconds = 60,
+                            Title = "Database Management Essentials",
+                            Topic = "DBMS"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDefault = true,
+                            TimePerQuestionSeconds = 120,
+                            Title = "System Design Fundamentals",
+                            Topic = "System Design"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDefault = true,
+                            TimePerQuestionSeconds = 60,
+                            Title = "HR & Behavioral Questions",
+                            Topic = "HR"
+                        });
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.QuizQuestion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CorrectOption")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("OptionA")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("OptionB")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("OptionC")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("OptionD")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("QuestionText")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuizId");
+
+                    b.ToTable("QuizQuestions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CorrectOption = "B",
+                            Explanation = "Arrays provide constant-time access by index.",
+                            OptionA = "O(n)",
+                            OptionB = "O(1)",
+                            OptionC = "O(log n)",
+                            OptionD = "O(n²)",
+                            QuestionText = "What is the time complexity of accessing an element in an array by index?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CorrectOption = "C",
+                            Explanation = "Two pointers from both ends efficiently find the pair in O(n).",
+                            OptionA = "Binary Search",
+                            OptionB = "Brute Force",
+                            OptionC = "Two Pointer Technique",
+                            OptionD = "Hashing",
+                            QuestionText = "Which algorithm is best for finding a pair with a given sum in a sorted array?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CorrectOption = "C",
+                            Explanation = "QuickSort degrades to O(n²) when pivot selection is poor.",
+                            OptionA = "O(n log n)",
+                            OptionB = "O(n)",
+                            OptionC = "O(n²)",
+                            OptionD = "O(log n)",
+                            QuestionText = "What is the worst-case time complexity of QuickSort?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CorrectOption = "B",
+                            Explanation = "Deque is commonly used for sliding window maximum/minimum problems.",
+                            OptionA = "Stack",
+                            OptionB = "Queue/Deque",
+                            OptionC = "Tree",
+                            OptionD = "Graph",
+                            QuestionText = "Which data structure is used in a sliding window problem?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CorrectOption = "B",
+                            Explanation = "Kadane's algorithm finds the maximum sum contiguous subarray in O(n).",
+                            OptionA = "Shortest path",
+                            OptionB = "Maximum subarray sum",
+                            OptionC = "Sorting",
+                            OptionD = "String matching",
+                            QuestionText = "What does the Kadane's algorithm solve?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CorrectOption = "B",
+                            Explanation = "Swapping from both ends towards center reverses in-place with O(1) space.",
+                            OptionA = "Use extra array",
+                            OptionB = "Swap characters from both ends",
+                            OptionC = "Use recursion only",
+                            OptionD = "Sort the string",
+                            QuestionText = "How do you reverse a string in-place?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CorrectOption = "C",
+                            Explanation = "Binary search halves the search space each step.",
+                            OptionA = "O(n)",
+                            OptionB = "O(n log n)",
+                            OptionC = "O(log n)",
+                            OptionD = "O(1)",
+                            QuestionText = "What is the time complexity of binary search?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CorrectOption = "A",
+                            Explanation = "Two pointers iterate through both arrays simultaneously.",
+                            OptionA = "Two pointer merge",
+                            OptionB = "Binary search on both",
+                            OptionC = "Hash map",
+                            OptionD = "Quick sort",
+                            QuestionText = "Which approach is used to merge two sorted arrays?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CorrectOption = "B",
+                            Explanation = "Prefix sum enables O(1) range sum queries after O(n) preprocessing.",
+                            OptionA = "Sorting",
+                            OptionB = "Range sum queries in O(1)",
+                            OptionC = "Finding duplicates",
+                            OptionD = "Reversing arrays",
+                            QuestionText = "What is a prefix sum array used for?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CorrectOption = "C",
+                            Explanation = "Merge sort requires O(n) auxiliary space for merging.",
+                            OptionA = "O(1)",
+                            OptionB = "O(log n)",
+                            OptionC = "O(n)",
+                            OptionD = "O(n²)",
+                            QuestionText = "What is the space complexity of merge sort?",
+                            QuizId = 1
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CorrectOption = "B",
+                            Explanation = "BFS (Breadth-First Search) uses a queue to visit nodes level by level.",
+                            OptionA = "DFS",
+                            OptionB = "BFS",
+                            OptionC = "Inorder",
+                            OptionD = "Postorder",
+                            QuestionText = "Which traversal uses a queue?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CorrectOption = "B",
+                            Explanation = "BFS naturally finds shortest paths in unweighted graphs.",
+                            OptionA = "Dijkstra's",
+                            OptionB = "BFS",
+                            OptionC = "DFS",
+                            OptionD = "Bellman-Ford",
+                            QuestionText = "What algorithm finds the shortest path in an unweighted graph?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CorrectOption = "C",
+                            Explanation = "DFS visits each vertex and edge once.",
+                            OptionA = "O(V)",
+                            OptionB = "O(E)",
+                            OptionC = "O(V + E)",
+                            OptionD = "O(V × E)",
+                            QuestionText = "What is the time complexity of DFS on a graph with V vertices and E edges?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CorrectOption = "C",
+                            Explanation = "Bellman-Ford can detect negative weight cycles after V-1 iterations.",
+                            OptionA = "Dijkstra's",
+                            OptionB = "BFS",
+                            OptionC = "Bellman-Ford",
+                            OptionD = "Prim's",
+                            QuestionText = "Which algorithm detects negative weight cycles?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CorrectOption = "B",
+                            Explanation = "Topological sort orders vertices in a DAG respecting edge directions.",
+                            OptionA = "Finding shortest path",
+                            OptionB = "Ordering tasks with dependencies",
+                            OptionC = "Finding cycles",
+                            OptionD = "Minimum spanning tree",
+                            QuestionText = "What is a topological sort used for?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CorrectOption = "C",
+                            Explanation = "Kruskal's algorithm finds MST by sorting edges and using Union-Find.",
+                            OptionA = "Dijkstra's",
+                            OptionB = "BFS",
+                            OptionC = "Kruskal's",
+                            OptionD = "Floyd-Warshall",
+                            QuestionText = "Which algorithm finds the minimum spanning tree?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CorrectOption = "B",
+                            Explanation = "Adjacency list stores each vertex and its edges.",
+                            OptionA = "O(V²)",
+                            OptionB = "O(V + E)",
+                            OptionC = "O(V)",
+                            OptionD = "O(E²)",
+                            QuestionText = "In an adjacency list, what is the space complexity?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CorrectOption = "C",
+                            Explanation = "A min-heap efficiently extracts the minimum distance vertex.",
+                            OptionA = "Stack",
+                            OptionB = "Queue",
+                            OptionC = "Priority Queue (Min-Heap)",
+                            OptionD = "Hash Map",
+                            QuestionText = "What data structure does Dijkstra's algorithm typically use?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CorrectOption = "B",
+                            Explanation = "A back edge in DFS means there's a cycle in the graph.",
+                            OptionA = "Shortest path found",
+                            OptionB = "A cycle exists",
+                            OptionC = "Tree is balanced",
+                            OptionD = "Graph is bipartite",
+                            QuestionText = "What does a back edge in DFS indicate?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CorrectOption = "B",
+                            Explanation = "Union-Find efficiently tracks and merges connected components.",
+                            OptionA = "Shortest path",
+                            OptionB = "Connected components",
+                            OptionC = "Topological sort",
+                            OptionD = "Graph coloring",
+                            QuestionText = "Which problem can be solved using Union-Find?",
+                            QuizId = 2
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CorrectOption = "B",
+                            Explanation = "DP requires optimal substructure and overlapping subproblems.",
+                            OptionA = "Greedy choice and sorting",
+                            OptionB = "Optimal substructure and overlapping subproblems",
+                            OptionC = "Divide and conquer",
+                            OptionD = "Backtracking and pruning",
+                            QuestionText = "What are the two key properties of dynamic programming?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CorrectOption = "B",
+                            Explanation = "Memoization is top-down DP that caches subproblem results.",
+                            OptionA = "Bottom-up DP",
+                            OptionB = "Storing results of subproblems to avoid recomputation",
+                            OptionC = "A sorting technique",
+                            OptionD = "A graph traversal method",
+                            QuestionText = "What is memoization?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CorrectOption = "B",
+                            Explanation = "The DP table has n items × W capacity dimensions.",
+                            OptionA = "O(n)",
+                            OptionB = "O(n × W)",
+                            OptionC = "O(2^n)",
+                            OptionD = "O(n²)",
+                            QuestionText = "What is the time complexity of the 0/1 Knapsack problem using DP?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CorrectOption = "B",
+                            Explanation = "LCS (Longest Common Subsequence) uses a 2D DP table.",
+                            OptionA = "LIS",
+                            OptionB = "LCS",
+                            OptionC = "Knapsack",
+                            OptionD = "Coin Change",
+                            QuestionText = "Which DP problem asks for the longest common subsequence?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CorrectOption = "B",
+                            Explanation = "Each Fibonacci number is the sum of the two preceding ones.",
+                            OptionA = "F(n) = F(n-1) × F(n-2)",
+                            OptionB = "F(n) = F(n-1) + F(n-2)",
+                            OptionC = "F(n) = 2 × F(n-1)",
+                            OptionD = "F(n) = F(n/2) + 1",
+                            QuestionText = "What is the recurrence for Fibonacci using DP?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CorrectOption = "B",
+                            Explanation = "Tabulation builds solutions iteratively from base cases up.",
+                            OptionA = "Top-down with recursion",
+                            OptionB = "Bottom-up iterative",
+                            OptionC = "Greedy selection",
+                            OptionD = "Backtracking",
+                            QuestionText = "What approach does tabulation use?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CorrectOption = "A",
+                            Explanation = "We minimize the number of coins needed to make the target amount.",
+                            OptionA = "Number of coins",
+                            OptionB = "Total value",
+                            OptionC = "Number of denominations",
+                            OptionD = "Coin weight",
+                            QuestionText = "In the coin change problem, what are we minimizing?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CorrectOption = "C",
+                            Explanation = "Basic DP approach uses two nested loops, O(n²). Binary search optimization gives O(n log n).",
+                            OptionA = "O(n)",
+                            OptionB = "O(n log n)",
+                            OptionC = "O(n²)",
+                            OptionD = "O(2^n)",
+                            QuestionText = "What is the time complexity of Longest Increasing Subsequence with DP?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 29,
+                            CorrectOption = "B",
+                            Explanation = "Matrix chain multiplication finds the optimal order of multiplications.",
+                            OptionA = "Shortest path",
+                            OptionB = "Optimal parenthesization",
+                            OptionC = "String sorting",
+                            OptionD = "Graph coloring",
+                            QuestionText = "Which problem can be solved by the matrix chain multiplication DP pattern?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 30,
+                            CorrectOption = "B",
+                            Explanation = "Bitmask DP uses bit representations to encode subset states.",
+                            OptionA = "Compressing arrays",
+                            OptionB = "Using bitmask to represent states",
+                            OptionC = "Reducing space complexity",
+                            OptionD = "Sorting states",
+                            QuestionText = "What is state compression DP?",
+                            QuizId = 3
+                        },
+                        new
+                        {
+                            Id = 31,
+                            CorrectOption = "B",
+                            Explanation = "Encapsulation bundles data with methods and controls access via access modifiers.",
+                            OptionA = "Inheriting properties",
+                            OptionB = "Bundling data and methods, restricting access",
+                            OptionC = "Method overloading",
+                            OptionD = "Creating objects",
+                            QuestionText = "What is encapsulation?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 32,
+                            CorrectOption = "B",
+                            Explanation = "Polymorphism allows objects to be treated as instances of their parent class.",
+                            OptionA = "Single class with multiple objects",
+                            OptionB = "Ability of objects to take many forms",
+                            OptionC = "Hiding implementation details",
+                            OptionD = "Creating subclasses",
+                            QuestionText = "What is polymorphism?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 33,
+                            CorrectOption = "B",
+                            Explanation = "Overloading resolves at compile time (same name, different params). Overriding resolves at runtime (subclass redefines parent method).",
+                            OptionA = "No difference",
+                            OptionB = "Overloading is compile-time, overriding is runtime",
+                            OptionC = "Both are runtime",
+                            OptionD = "Both are compile-time",
+                            QuestionText = "What is the difference between method overloading and overriding?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 34,
+                            CorrectOption = "B",
+                            Explanation = "Abstract classes provide a base with abstract methods that subclasses must implement.",
+                            OptionA = "A class that cannot have methods",
+                            OptionB = "A class that cannot be instantiated and may have abstract methods",
+                            OptionC = "A class with only static methods",
+                            OptionD = "A final class",
+                            QuestionText = "What is an abstract class?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CorrectOption = "C",
+                            Explanation = "SRP says each class should have one responsibility.",
+                            OptionA = "Open/Closed",
+                            OptionB = "Liskov Substitution",
+                            OptionC = "Single Responsibility",
+                            OptionD = "Interface Segregation",
+                            QuestionText = "Which SOLID principle states a class should have only one reason to change?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 36,
+                            CorrectOption = "B",
+                            Explanation = "Interfaces define contracts; abstract classes can have implemented methods too.",
+                            OptionA = "No difference",
+                            OptionB = "Interface has no implementation, abstract class can have partial implementation",
+                            OptionC = "Abstract class has no methods",
+                            OptionD = "Interface supports multiple inheritance, abstract class doesn't",
+                            QuestionText = "What is the difference between an interface and an abstract class?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 37,
+                            CorrectOption = "B",
+                            Explanation = "Composition models 'has-a' relationships instead of 'is-a'.",
+                            OptionA = "Same as inheritance",
+                            OptionB = "A class contains objects of other classes as members",
+                            OptionC = "Creating multiple constructors",
+                            OptionD = "Defining interfaces",
+                            QuestionText = "What is composition in OOP?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 38,
+                            CorrectOption = "B",
+                            Explanation = "Diamond problem arises when a class inherits from two classes that share a common ancestor.",
+                            OptionA = "Memory leak issue",
+                            OptionB = "Ambiguity in multiple inheritance",
+                            OptionC = "Stack overflow",
+                            OptionD = "Null pointer exception",
+                            QuestionText = "What is the diamond problem in OOP?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 39,
+                            CorrectOption = "B",
+                            Explanation = "DI provides dependencies externally, promoting loose coupling.",
+                            OptionA = "Creating objects inside methods",
+                            OptionB = "Providing dependencies from outside rather than creating them internally",
+                            OptionC = "Using global variables",
+                            OptionD = "Static method calls",
+                            QuestionText = "What is dependency injection?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 40,
+                            CorrectOption = "C",
+                            Explanation = "Singleton restricts instantiation to a single instance.",
+                            OptionA = "Factory",
+                            OptionB = "Observer",
+                            OptionC = "Singleton",
+                            OptionD = "Strategy",
+                            QuestionText = "What design pattern ensures only one instance of a class exists?",
+                            QuizId = 4
+                        },
+                        new
+                        {
+                            Id = 41,
+                            CorrectOption = "B",
+                            Explanation = "Normalization organizes tables to minimize data redundancy.",
+                            OptionA = "Adding redundancy",
+                            OptionB = "Organizing data to reduce redundancy",
+                            OptionC = "Creating indexes",
+                            OptionD = "Backing up data",
+                            QuestionText = "What is normalization in databases?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 42,
+                            CorrectOption = "A",
+                            Explanation = "ACID properties ensure reliable database transactions.",
+                            OptionA = "Atomicity, Consistency, Isolation, Durability",
+                            OptionB = "Access, Control, Index, Data",
+                            OptionC = "Add, Create, Insert, Delete",
+                            OptionD = "Authentication, Caching, Integrity, Distribution",
+                            QuestionText = "What does ACID stand for in database transactions?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 43,
+                            CorrectOption = "B",
+                            Explanation = "Primary key uniquely identifies each record in a table.",
+                            OptionA = "Any column in a table",
+                            OptionB = "A unique identifier for each row",
+                            OptionC = "A foreign key reference",
+                            OptionD = "An index",
+                            QuestionText = "What is a primary key?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 44,
+                            CorrectOption = "B",
+                            Explanation = "LEFT JOIN includes all left table rows even without matches.",
+                            OptionA = "No difference",
+                            OptionB = "INNER returns matching rows only; LEFT returns all left table rows",
+                            OptionC = "LEFT is faster",
+                            OptionD = "INNER returns all rows",
+                            QuestionText = "What is the difference between INNER JOIN and LEFT JOIN?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 45,
+                            CorrectOption = "B",
+                            Explanation = "Indexes speed up data retrieval at the cost of extra storage and slower writes.",
+                            OptionA = "A backup of data",
+                            OptionB = "A data structure that improves query speed",
+                            OptionC = "A type of table",
+                            OptionD = "A stored procedure",
+                            QuestionText = "What is an index in a database?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 46,
+                            CorrectOption = "B",
+                            Explanation = "Deadlock occurs when two transactions each hold locks the other needs.",
+                            OptionA = "A fast query",
+                            OptionB = "Two transactions waiting for each other indefinitely",
+                            OptionC = "A type of index",
+                            OptionD = "A backup failure",
+                            QuestionText = "What is a deadlock?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 47,
+                            CorrectOption = "B",
+                            Explanation = "GROUP BY groups rows to apply aggregate functions like COUNT, SUM.",
+                            OptionA = "Sorting results",
+                            OptionB = "Grouping rows with same values for aggregate functions",
+                            OptionC = "Filtering data",
+                            OptionD = "Joining tables",
+                            QuestionText = "What is the purpose of the GROUP BY clause?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 48,
+                            CorrectOption = "B",
+                            Explanation = "Stored procedures are reusable SQL code blocks executed on the server.",
+                            OptionA = "A table type",
+                            OptionB = "A precompiled SQL code block stored in the database",
+                            OptionC = "An index type",
+                            OptionD = "A view",
+                            QuestionText = "What is a stored procedure?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 49,
+                            CorrectOption = "B",
+                            Explanation = "WHERE filters individual rows; HAVING filters grouped results.",
+                            OptionA = "No difference",
+                            OptionB = "WHERE filters rows before grouping; HAVING filters after grouping",
+                            OptionC = "HAVING is for joins",
+                            OptionD = "WHERE is for subqueries only",
+                            QuestionText = "What is the difference between WHERE and HAVING?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 50,
+                            CorrectOption = "B",
+                            Explanation = "Foreign keys establish relationships between tables.",
+                            OptionA = "A primary key duplicate",
+                            OptionB = "A column referencing a primary key in another table",
+                            OptionC = "An auto-increment column",
+                            OptionD = "A unique constraint",
+                            QuestionText = "What is a foreign key?",
+                            QuizId = 5
+                        },
+                        new
+                        {
+                            Id = 51,
+                            CorrectOption = "B",
+                            Explanation = "Horizontal scaling (scale out) adds more machines to distribute load.",
+                            OptionA = "Adding more RAM to a server",
+                            OptionB = "Adding more servers to handle load",
+                            OptionC = "Optimizing code",
+                            OptionD = "Using a faster CPU",
+                            QuestionText = "What is horizontal scaling?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 52,
+                            CorrectOption = "B",
+                            Explanation = "Load balancers distribute requests to prevent any single server from being overwhelmed.",
+                            OptionA = "A database",
+                            OptionB = "Distributes incoming traffic across multiple servers",
+                            OptionC = "A caching mechanism",
+                            OptionD = "A monitoring tool",
+                            QuestionText = "What is a load balancer?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 53,
+                            CorrectOption = "B",
+                            Explanation = "CAP theorem states you must trade off between consistency and availability during network partitions.",
+                            OptionA = "All systems can have C, A, and P simultaneously",
+                            OptionB = "A distributed system can only guarantee 2 of: Consistency, Availability, Partition Tolerance",
+                            OptionC = "Caching Always Performs",
+                            OptionD = "Compute, Allocate, Process",
+                            QuestionText = "What is the CAP theorem?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 54,
+                            CorrectOption = "B",
+                            Explanation = "CDNs serve content from geographically closer servers for faster delivery.",
+                            OptionA = "Central Data Network",
+                            OptionB = "Content Delivery Network — caches content at edge locations",
+                            OptionC = "Compute Distribution Node",
+                            OptionD = "Cloud Database Node",
+                            QuestionText = "What is a CDN?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 55,
+                            CorrectOption = "B",
+                            Explanation = "Sharding horizontally partitions data across multiple database instances.",
+                            OptionA = "Backing up data",
+                            OptionB = "Splitting a database into smaller partitions across servers",
+                            OptionC = "Creating indexes",
+                            OptionD = "Replicating data",
+                            QuestionText = "What is database sharding?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 56,
+                            CorrectOption = "B",
+                            Explanation = "Redis stores data in memory for sub-millisecond access times.",
+                            OptionA = "Disk-based caching",
+                            OptionB = "In-memory key-value store",
+                            OptionC = "File system caching",
+                            OptionD = "CPU cache",
+                            QuestionText = "What caching strategy does Redis typically use?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 57,
+                            CorrectOption = "B",
+                            Explanation = "Message queues decouple producers and consumers for async processing.",
+                            OptionA = "Direct communication between services",
+                            OptionB = "Asynchronous processing and decoupling services",
+                            OptionC = "Database backup",
+                            OptionD = "Load balancing",
+                            QuestionText = "What is the purpose of a message queue?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 58,
+                            CorrectOption = "B",
+                            Explanation = "Microservices decompose applications into independently deployable services.",
+                            OptionA = "One large monolithic application",
+                            OptionB = "Application split into small, independent services",
+                            OptionC = "A mobile app framework",
+                            OptionD = "A database type",
+                            QuestionText = "What is a microservices architecture?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 59,
+                            CorrectOption = "B",
+                            Explanation = "Eventual consistency allows temporary inconsistencies that resolve over time.",
+                            OptionA = "All nodes always have same data",
+                            OptionB = "Data will become consistent across nodes over time",
+                            OptionC = "Data is never consistent",
+                            OptionD = "Consistency is guaranteed immediately",
+                            QuestionText = "What is eventual consistency?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 60,
+                            CorrectOption = "B",
+                            Explanation = "Rate limiting protects services from being overwhelmed by too many requests.",
+                            OptionA = "Limiting database size",
+                            OptionB = "Controlling the number of requests a client can make in a time window",
+                            OptionC = "Limiting server RAM",
+                            OptionD = "Reducing code complexity",
+                            QuestionText = "What is rate limiting?",
+                            QuizId = 6
+                        },
+                        new
+                        {
+                            Id = 61,
+                            CorrectOption = "B",
+                            Explanation = "STAR provides a structured way to answer behavioral interview questions.",
+                            OptionA = "Start, Try, Act, Repeat",
+                            OptionB = "Situation, Task, Action, Result",
+                            OptionC = "Study, Test, Analyze, Review",
+                            OptionD = "Strategy, Tactics, Assessment, Reporting",
+                            QuestionText = "What is the STAR method for answering behavioral questions?",
+                            QuizId = 7
+                        },
+                        new
+                        {
+                            Id = 62,
+                            CorrectOption = "B",
+                            Explanation = "Focus on professional background, key skills, and how they relate to the role.",
+                            OptionA = "Share your entire life story",
+                            OptionB = "Give a concise professional summary relevant to the role",
+                            OptionC = "Just state your name",
+                            OptionD = "Talk about hobbies only",
+                            QuestionText = "How should you answer 'Tell me about yourself'?",
+                            QuizId = 7
+                        },
+                        new
+                        {
+                            Id = 63,
+                            CorrectOption = "B",
+                            Explanation = "Show self-awareness by identifying a real weakness and your growth plan.",
+                            OptionA = "Say you have none",
+                            OptionB = "Name a genuine weakness and explain how you're improving it",
+                            OptionC = "Turn it into a strength",
+                            OptionD = "Refuse to answer",
+                            QuestionText = "What is a good way to handle 'What is your greatest weakness?'",
+                            QuizId = 7
+                        },
+                        new
+                        {
+                            Id = 64,
+                            CorrectOption = "B",
+                            Explanation = "Conflict questions reveal interpersonal skills and professional maturity.",
+                            OptionA = "To test technical skills",
+                            OptionB = "To assess teamwork, communication, and problem-solving",
+                            OptionC = "To see if you argue",
+                            OptionD = "To waste time",
+                            QuestionText = "Why do interviewers ask about conflict resolution?",
+                            QuizId = 7
+                        },
+                        new
+                        {
+                            Id = 65,
+                            CorrectOption = "B",
+                            Explanation = "Thorough research shows genuine interest and preparation.",
+                            OptionA = "Don't research",
+                            OptionB = "Review their website, recent news, mission, and products",
+                            OptionC = "Only check Glassdoor reviews",
+                            OptionD = "Ask the interviewer everything",
+                            QuestionText = "What is the best way to research a company before an interview?",
+                            QuizId = 7
+                        },
+                        new
+                        {
+                            Id = 66,
+                            CorrectOption = "B",
+                            Explanation = "Align your unique value proposition with the company's needs.",
+                            OptionA = "Your salary expectations",
+                            OptionB = "How your skills and experience match the role requirements",
+                            OptionC = "How much you need the job",
+                            OptionD = "Your personal life",
+                            QuestionText = "When asked 'Why should we hire you?', what should you focus on?",
+                            QuizId = 7
+                        },
+                        new
+                        {
+                            Id = 67,
+                            CorrectOption = "B",
+                            Explanation = "Active listening shows respect and ensures you answer the actual question asked.",
+                            OptionA = "Interrupting to show enthusiasm",
+                            OptionB = "Fully concentrating, understanding, and responding thoughtfully",
+                            OptionC = "Taking notes only",
+                            OptionD = "Agreeing with everything",
+                            QuestionText = "What is active listening in an interview?",
+                            QuizId = 7
+                        },
+                        new
+                        {
+                            Id = 68,
+                            CorrectOption = "B",
+                            Explanation = "Honesty and framing gaps positively (learning, personal growth) builds trust.",
+                            OptionA = "Hide it",
+                            OptionB = "Be honest and highlight what you learned or did during that time",
+                            OptionC = "Lie about it",
+                            OptionD = "Change the subject",
+                            QuestionText = "How should you explain a gap in your resume?",
+                            QuizId = 7
+                        },
+                        new
+                        {
+                            Id = 69,
+                            CorrectOption = "B",
+                            Explanation = "Nonverbal cues significantly influence how you're perceived.",
+                            OptionA = "Not important at all",
+                            OptionB = "It communicates confidence, interest, and professionalism",
+                            OptionC = "Only matters for sales roles",
+                            OptionD = "Only eye contact matters",
+                            QuestionText = "What is the importance of body language in an interview?",
+                            QuizId = 7
+                        },
+                        new
+                        {
+                            Id = 70,
+                            CorrectOption = "B",
+                            Explanation = "A thank-you note shows professionalism and reinforces your interest.",
+                            OptionA = "Nothing",
+                            OptionB = "Send a thank-you email within 24 hours",
+                            OptionC = "Call every day for updates",
+                            OptionD = "Post about it on social media",
+                            QuestionText = "What should you do after an interview?",
+                            QuizId = 7
+                        });
                 });
 
             modelBuilder.Entity("JobPortal.API.Models.Recruiter", b =>
@@ -252,6 +1377,9 @@ namespace JobPortal.API.Migrations
                     b.Property<string>("Country")
                         .HasColumnType("longtext");
 
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
 
@@ -276,12 +1404,42 @@ namespace JobPortal.API.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<DateTime?>("VerifiedDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("WebsiteURL")
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
 
                     b.ToTable("Recruiters");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.SavedJob", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicantId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("JobId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SavedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobId");
+
+                    b.HasIndex("ApplicantId", "JobId")
+                        .IsUnique();
+
+                    b.ToTable("SavedJobs");
                 });
 
             modelBuilder.Entity("JobPortal.API.Models.Application", b =>
@@ -306,7 +1464,7 @@ namespace JobPortal.API.Migrations
             modelBuilder.Entity("JobPortal.API.Models.InterviewSchedule", b =>
                 {
                     b.HasOne("JobPortal.API.Models.Application", "Application")
-                        .WithMany()
+                        .WithMany("InterviewSchedules")
                         .HasForeignKey("ApplicationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -325,13 +1483,81 @@ namespace JobPortal.API.Migrations
                     b.Navigation("Recruiter");
                 });
 
-            modelBuilder.Entity("JobPortal.API.Models.MockInterviewQuestion", b =>
+            modelBuilder.Entity("JobPortal.API.Models.MockAnswer", b =>
                 {
+                    b.HasOne("JobPortal.API.Models.MockSession", "MockSession")
+                        .WithMany("Answers")
+                        .HasForeignKey("MockSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JobPortal.API.Models.QuizQuestion", "QuizQuestion")
+                        .WithMany()
+                        .HasForeignKey("QuizQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MockSession");
+
+                    b.Navigation("QuizQuestion");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.MockSession", b =>
+                {
+                    b.HasOne("JobPortal.API.Models.Applicant", "Applicant")
+                        .WithMany("MockSessions")
+                        .HasForeignKey("ApplicantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JobPortal.API.Models.Quiz", "Quiz")
+                        .WithMany("MockSessions")
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Applicant");
+
+                    b.Navigation("Quiz");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.MockVideo", b =>
+                {
+                    b.HasOne("JobPortal.API.Models.MockSession", "MockSession")
+                        .WithOne("Video")
+                        .HasForeignKey("JobPortal.API.Models.MockVideo", "MockSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MockSession");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.QuizQuestion", b =>
+                {
+                    b.HasOne("JobPortal.API.Models.Quiz", "Quiz")
+                        .WithMany("Questions")
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quiz");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.SavedJob", b =>
+                {
+                    b.HasOne("JobPortal.API.Models.Applicant", "Applicant")
+                        .WithMany("SavedJobs")
+                        .HasForeignKey("ApplicantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("JobPortal.API.Models.Job", "Job")
-                        .WithMany("MockQuestions")
+                        .WithMany("SavedByApplicants")
                         .HasForeignKey("JobId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Applicant");
 
                     b.Navigation("Job");
                 });
@@ -339,13 +1565,36 @@ namespace JobPortal.API.Migrations
             modelBuilder.Entity("JobPortal.API.Models.Applicant", b =>
                 {
                     b.Navigation("Applications");
+
+                    b.Navigation("MockSessions");
+
+                    b.Navigation("SavedJobs");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.Application", b =>
+                {
+                    b.Navigation("InterviewSchedules");
                 });
 
             modelBuilder.Entity("JobPortal.API.Models.Job", b =>
                 {
                     b.Navigation("Applications");
 
-                    b.Navigation("MockQuestions");
+                    b.Navigation("SavedByApplicants");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.MockSession", b =>
+                {
+                    b.Navigation("Answers");
+
+                    b.Navigation("Video");
+                });
+
+            modelBuilder.Entity("JobPortal.API.Models.Quiz", b =>
+                {
+                    b.Navigation("MockSessions");
+
+                    b.Navigation("Questions");
                 });
 
             modelBuilder.Entity("JobPortal.API.Models.Recruiter", b =>

@@ -242,3 +242,8 @@
 /Volumes/IIITK/job-portal/Backend/JobPortal.API/obj/Debug/net8.0/JobPortal.API.pdb
 /Volumes/IIITK/job-portal/Backend/JobPortal.API/obj/Debug/net8.0/JobPortal.API.genruntimeconfig.cache
 /Volumes/IIITK/job-portal/Backend/JobPortal.API/obj/Debug/net8.0/ref/JobPortal.API.dll
+/Volumes/IIITK/job-portal/Backend/JobPortal.API/obj/Debug/net8.0/JobPortal.API.sourcelink.json
+/Volumes/IIITK/job-portal/Backend/JobPortal.API/bin/Debug/net8.0/BouncyCastle.Cryptography.dll
+/Volumes/IIITK/job-portal/Backend/JobPortal.API/bin/Debug/net8.0/MailKit.dll
+/Volumes/IIITK/job-portal/Backend/JobPortal.API/bin/Debug/net8.0/MimeKit.dll
+/Volumes/IIITK/job-portal/Backend/JobPortal.API/bin/Debug/net8.0/JobPortal.API.staticwebassets.runtime.json

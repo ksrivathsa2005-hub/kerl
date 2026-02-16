@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using JobPortal.API.Data;
 using JobPortal.API.Models;
 using JobPortal.API.DTOs;
+using JobPortal.API.Services;
 using System.Security.Claims;
 
 namespace JobPortal.API.Controllers
@@ -14,10 +15,12 @@ namespace JobPortal.API.Controllers
     public class RecruiterController : ControllerBase
     {
         private readonly JobPortalDbContext _context;
+        private readonly IEmailService _emailService;
 
-        public RecruiterController(JobPortalDbContext context)
+        public RecruiterController(JobPortalDbContext context, IEmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
         }
 
         [HttpPost("post-job")]
@@ -36,12 +39,118 @@ namespace JobPortal.API.Controllers
                 YearsOfExperienceRequired = dto.YearsOfExperienceRequired,
                 Description = dto.Description,
                 MandatorySkills = dto.MandatorySkills,
-                RecruiterId = recruiter.Id
+                JobType = dto.JobType,
+                WorkMode = dto.WorkMode,
+                RecruiterId = recruiter.Id,
+                IsApproved = true, // Auto-approve for now
+                PostedDate = DateTime.UtcNow
             };
 
             _context.Jobs.Add(job);
             await _context.SaveChangesAsync();
-            return Ok("Job posted successfully.");
+
+            // Send notifications to applicants with matching job interests (background task)
+            #pragma warning disable CS4014
+            SendJobNotificationsAsync(job);
+            #pragma warning restore CS4014
+
+            return Ok(new { message = "Job posted successfully.", jobId = job.Id });
+        }
+
+        private async Task SendJobNotificationsAsync(Job job)
+        {
+            try
+            {
+                Console.WriteLine($"[Job Notification] Started processing notifications for job ID: {job.Id}");
+
+                // Reload job with recruiter info
+                job = await _context.Jobs.Include(j => j.Recruiter)
+                    .FirstOrDefaultAsync(j => j.Id == job.Id);
+
+                if (job == null)
+                {
+                    Console.WriteLine("[Job Notification] Job not found after reload");
+                    return;
+                }
+
+                Console.WriteLine($"[Job Notification] Job Title: {job.Title}, Recruiter: {job.Recruiter?.CompanyName}");
+
+                // Parse job mandatory skills
+                var jobSkills = job.MandatorySkills
+                    .Split(',')
+                    .Select(s => s.Trim().ToLower())
+                    .Where(s => !string.IsNullOrWhiteSpace(s))
+                    .ToList();
+
+                Console.WriteLine($"[Job Notification] Job Skills: {string.Join(", ", jobSkills)}");
+
+                if (!jobSkills.Any())
+                {
+                    Console.WriteLine("[Job Notification] No job skills found, skipping notifications");
+                    return;
+                }
+
+                // Find applicants with matching job interests and notification enabled
+                var matchingApplicants = await _context.Applicants
+                    .Where(a => !string.IsNullOrEmpty(a.JobInterests) && 
+                                (a.ReceiveJobNotifications == null || a.ReceiveJobNotifications == true))
+                    .ToListAsync();
+
+                Console.WriteLine($"[Job Notification] Found {matchingApplicants.Count} applicants with interests");
+
+                var applicantsToNotify = new List<Applicant>();
+                
+                foreach (var applicant in matchingApplicants)
+                {
+                    var applicantSkills = applicant.JobInterests
+                        .Split(',')
+                        .Select(s => s.Trim().ToLower())
+                        .Where(s => !string.IsNullOrWhiteSpace(s))
+                        .ToList();
+
+                    Console.WriteLine($"[Job Notification] Applicant {applicant.FullName} interests: {string.Join(", ", applicantSkills)}");
+
+                    // Check if there's any overlap
+                    if (applicantSkills.Any(skill => jobSkills.Any(jobSkill => 
+                        jobSkill.Contains(skill) || skill.Contains(jobSkill))))
+                    {
+                        Console.WriteLine($"[Job Notification] Match found for {applicant.FullName}");
+                        applicantsToNotify.Add(applicant);
+                    }
+                }
+
+                Console.WriteLine($"[Job Notification] Total applicants to notify: {applicantsToNotify.Count}");
+
+                // Send emails to matching applicants
+                foreach (var applicant in applicantsToNotify)
+                {
+                    try
+                    {
+                        Console.WriteLine($"[Job Notification] Sending email to {applicant.Email}");
+                        await _emailService.SendJobNotificationEmail(
+                            applicant.Email,
+                            applicant.FullName,
+                            job.Title,
+                            job.Recruiter.CompanyName,
+                            job.Location,
+                            job.MandatorySkills
+                        );
+                        Console.WriteLine($"[Job Notification] Email sent successfully to {applicant.Email}");
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"[Job Notification] Error sending notification to {applicant.Email}: {ex.Message}");
+                        Console.WriteLine($"[Job Notification] Stack trace: {ex.StackTrace}");
+                    }
+                }
+
+                Console.WriteLine("[Job Notification] Completed processing notifications");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[Job Notification] Error in SendJobNotificationsAsync: {ex.Message}");
+                Console.WriteLine($"[Job Notification] Stack trace: {ex.StackTrace}");
+            }
         }
 
         [HttpGet("my-jobs")]
@@ -62,7 +171,12 @@ namespace JobPortal.API.Controllers
                     YearsOfExperienceRequired = j.YearsOfExperienceRequired,
                     Description = j.Description,
                     MandatorySkills = j.MandatorySkills,
-                    CompanyName = recruiter.CompanyName
+                    CompanyName = recruiter.CompanyName,
+                    JobType = j.JobType,
+                    WorkMode = j.WorkMode,
+                    ApplicantCount = j.Applications.Count,
+                    PostedDate = j.PostedDate,
+                    IsApproved = j.IsApproved
                 }).ToListAsync();
 
             return jobs;
@@ -83,6 +197,8 @@ namespace JobPortal.API.Controllers
             job.YearsOfExperienceRequired = dto.YearsOfExperienceRequired;
             job.Description = dto.Description;
             job.MandatorySkills = dto.MandatorySkills;
+            job.JobType = dto.JobType;
+            job.WorkMode = dto.WorkMode;
 
             await _context.SaveChangesAsync();
             return Ok("Job updated.");
@@ -111,7 +227,6 @@ namespace JobPortal.API.Controllers
             
             if (recruiter == null) return Unauthorized();
 
-            // Verify the job belongs to this recruiter
             var job = await _context.Jobs.FindAsync(jobId);
             if (job == null || job.RecruiterId != recruiter.Id)
                 return Unauthorized();
@@ -131,13 +246,125 @@ namespace JobPortal.API.Controllers
                     Skills = a.Applicant.Skills,
                     LinkedInURL = a.Applicant.LinkedInURL,
                     ResumeUrl = a.Applicant.ResumeUrl,
+                    ApplicationResumeUrl = a.ResumeUrl,
+                    CoverLetter = a.CoverLetter,
                     AppliedDate = a.AppliedDate,
-                    Status = a.Status
+                    Status = a.Status,
+                    StatusChangedDate = a.StatusChangedDate
                 })
                 .OrderByDescending(a => a.AppliedDate)
                 .ToListAsync();
 
             return applicants;
+        }
+
+        [HttpPut("application/{applicationId}/status")]
+        public async Task<IActionResult> UpdateApplicationStatus(int applicationId, UpdateApplicationStatusDto dto)
+        {
+            var username = User.Identity.Name;
+            var recruiter = await _context.Recruiters.FirstOrDefaultAsync(r => r.Username == username);
+            if (recruiter == null) return Unauthorized();
+
+            var application = await _context.Applications
+                .Include(a => a.Job)
+                .Include(a => a.Applicant)
+                .FirstOrDefaultAsync(a => a.Id == applicationId);
+
+            if (application == null) return NotFound();
+            if (application.Job.RecruiterId != recruiter.Id) return Unauthorized();
+
+            var validStatuses = new[] { "Applied", "Shortlisted", "Interview Scheduled", "Hired", "Rejected" };
+            if (!validStatuses.Contains(dto.Status))
+                return BadRequest("Invalid status.");
+
+            application.Status = dto.Status;
+            application.StatusChangedDate = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            // Send email notification
+            await _emailService.SendApplicationStatusEmail(
+                application.Applicant.Email,
+                application.Applicant.FullName,
+                application.Job.Title,
+                recruiter.CompanyName,
+                dto.Status,
+                dto.Reason
+            );
+
+            return Ok($"Application status updated to {dto.Status}.");
+        }
+
+        [HttpPost("application/{applicationId}/schedule-interview")]
+        public async Task<IActionResult> ScheduleInterview(int applicationId, ScheduleInterviewDto dto)
+        {
+            var username = User.Identity.Name;
+            var recruiter = await _context.Recruiters.FirstOrDefaultAsync(r => r.Username == username);
+            if (recruiter == null) return Unauthorized();
+
+            var application = await _context.Applications
+                .Include(a => a.Job)
+                .Include(a => a.Applicant)
+                .FirstOrDefaultAsync(a => a.Id == applicationId);
+
+            if (application == null) return NotFound();
+            if (application.Job.RecruiterId != recruiter.Id) return Unauthorized();
+
+            // Create interview schedule
+            var schedule = new InterviewSchedule
+            {
+                ApplicationId = applicationId,
+                InterviewDate = dto.InterviewDate,
+                ContactEmail = dto.ContactEmail,
+                InterviewMode = dto.InterviewMode,
+                MeetingLink = dto.MeetingLink,
+                Notes = dto.Notes
+            };
+
+            _context.InterviewSchedules.Add(schedule);
+
+            // Update application status
+            application.Status = "Interview Scheduled";
+            application.StatusChangedDate = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            // Send interview email
+            await _emailService.SendInterviewScheduledEmail(
+                application.Applicant.Email,
+                application.Applicant.FullName,
+                application.Job.Title,
+                recruiter.CompanyName,
+                dto.InterviewDate,
+                dto.ContactEmail,
+                dto.InterviewMode,
+                dto.MeetingLink,
+                dto.Notes
+            );
+
+            return Ok("Interview scheduled and email sent.");
+        }
+
+        [HttpGet("dashboard-stats")]
+        public async Task<IActionResult> GetDashboardStats()
+        {
+            var username = User.Identity.Name;
+            var recruiter = await _context.Recruiters.FirstOrDefaultAsync(r => r.Username == username);
+            if (recruiter == null) return Unauthorized();
+
+            var jobIds = await _context.Jobs
+                .Where(j => j.RecruiterId == recruiter.Id)
+                .Select(j => j.Id)
+                .ToListAsync();
+
+            var stats = new
+            {
+                ActiveJobs = jobIds.Count,
+                TotalApplications = await _context.Applications.CountAsync(a => jobIds.Contains(a.JobId)),
+                ScheduledInterviews = await _context.Applications.CountAsync(a => jobIds.Contains(a.JobId) && a.Status == "Interview Scheduled"),
+                Shortlisted = await _context.Applications.CountAsync(a => jobIds.Contains(a.JobId) && a.Status == "Shortlisted"),
+                Hired = await _context.Applications.CountAsync(a => jobIds.Contains(a.JobId) && a.Status == "Hired")
+            };
+
+            return Ok(stats);
         }
 
         [HttpGet("profile")]

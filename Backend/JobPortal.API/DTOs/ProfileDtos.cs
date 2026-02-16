@@ -72,4 +72,10 @@ namespace JobPortal.API.DTOs
         public string? Skills { get; set; }
         public string? ShortBio { get; set; }
     }
+
+    public class UpdateJobInterestsDto
+    {
+        public List<string> JobInterests { get; set; } = new List<string>();
+        public bool ReceiveNotifications { get; set; } = true;
+    }
 }

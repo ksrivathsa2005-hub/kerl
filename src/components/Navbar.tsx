@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Menu, X, Bell, Search, Rocket, Zap, Layout, User as UserIcon, Moon, Sun } from 'lucide-react';
+import { LogOut, Menu, X, Bell, Search, Rocket, Zap, Layout, User as UserIcon, Moon, Sun, Brain } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 const Navbar: React.FC = () => {
@@ -36,12 +36,14 @@ const Navbar: React.FC = () => {
 
                         {/* Desktop Links */}
                         <div className="hidden lg:flex items-center gap-8">
-                            <Link
-                                to="/jobs"
-                                className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-all hover:text-white ${isActive('/jobs') ? 'text-indigo-electric' : 'text-slate-400'}`}
-                            >
-                                Matrix Search
-                            </Link>
+                            {token && (
+                                <Link
+                                    to="/jobs"
+                                    className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-all hover:text-white ${isActive('/jobs') ? 'text-indigo-electric' : 'text-slate-400'}`}
+                                >
+                                    Matrix Search
+                                </Link>
+                            )}
                             {token && (
                                 <Link
                                     to={`/${role?.toLowerCase()}`}
@@ -50,7 +52,15 @@ const Navbar: React.FC = () => {
                                     Control Center
                                 </Link>
                             )}
-                            <Link to="#" className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 hover:text-white transition-all">Growth Node</Link>
+                            {token && role === 'Applicant' && (
+                                <Link
+                                    to="/applicant/mock"
+                                    className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-all hover:text-white ${location.pathname.startsWith('/applicant/mock') ? 'text-purple-400' : 'text-slate-400'}`}
+                                >
+                                    Mock Arena
+                                </Link>
+                            )}
+                           
                         </div>
                     </div>
 
@@ -127,12 +137,14 @@ const Navbar: React.FC = () => {
             <div className={`lg:hidden fixed inset-0 z-[90] pointer-events-none transition-all duration-500 ${isOpen ? 'bg-dark-navy/60 backdrop-blur-sm opacity-100' : 'opacity-0'}`}>
                 <div className={`absolute top-20 right-4 w-72 bg-slate-900 p-6 rounded-2xl border border-slate-700 shadow-2xl pointer-events-auto transform transition-all duration-500 ${isOpen ? 'translate-x-0' : 'translate-x-[120%]'}`}>
                     <div className="flex flex-col gap-6">
-                        <Link to="/jobs" className="flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-slate-300 hover:text-white group" onClick={() => setIsOpen(false)}>
-                            <div className="w-8 h-8 rounded-lg bg-indigo-electric/10 flex items-center justify-center text-indigo-electric group-hover:bg-indigo-electric group-hover:text-white transition-all">
-                                <Search size={16} />
-                            </div>
-                            Matrix Search
-                        </Link>
+                        {token && (
+                            <Link to="/jobs" className="flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-slate-300 hover:text-white group" onClick={() => setIsOpen(false)}>
+                                <div className="w-8 h-8 rounded-lg bg-indigo-electric/10 flex items-center justify-center text-indigo-electric group-hover:bg-indigo-electric group-hover:text-white transition-all">
+                                    <Search size={16} />
+                                </div>
+                                Matrix Search
+                            </Link>
+                        )}
                         {token && (
                             <Link to={`/${role?.toLowerCase()}`} className="flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-slate-300 hover:text-white group" onClick={() => setIsOpen(false)}>
                                 <div className="w-8 h-8 rounded-lg bg-teal-vibrant/10 flex items-center justify-center text-teal-vibrant group-hover:bg-teal-vibrant group-hover:text-white transition-all">
@@ -147,6 +159,14 @@ const Navbar: React.FC = () => {
                                     <UserIcon size={16} />
                                 </div>
                                 My Profile
+                            </Link>
+                        )}
+                        {token && role === 'Applicant' && (
+                            <Link to="/applicant/mock" className="flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-slate-300 hover:text-white group" onClick={() => setIsOpen(false)}>
+                                <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all">
+                                    <Brain size={16} />
+                                </div>
+                                Mock Arena
                             </Link>
                         )}
                         <hr className="border-white/5" />

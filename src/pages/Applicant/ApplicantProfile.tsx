@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { applicantService } from '../../services/api';
+import { notify } from '../../utils/notify';
 import {
     User,
     Mail,
@@ -11,7 +12,8 @@ import {
     Save,
     X,
     Plus,
-    FileText
+    FileText,
+    Bell
 } from 'lucide-react';
 
 const ApplicantProfile: React.FC = () => {
@@ -21,9 +23,14 @@ const ApplicantProfile: React.FC = () => {
     const [skills, setSkills] = useState<string[]>([]);
     const [skillInput, setSkillInput] = useState('');
     const [loading, setLoading] = useState(true);
+    const [jobInterests, setJobInterests] = useState<string[]>([]);
+    const [jobInterestInput, setJobInterestInput] = useState('');
+    const [receiveNotifications, setReceiveNotifications] = useState(true);
+    const [editingInterests, setEditingInterests] = useState(false);
 
     useEffect(() => {
         fetchProfile();
+        fetchJobInterests();
     }, []);
 
     const fetchProfile = async () => {
@@ -36,6 +43,16 @@ const ApplicantProfile: React.FC = () => {
             console.error('Failed to fetch profile', err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchJobInterests = async () => {
+        try {
+            const response = await applicantService.getJobInterests();
+            setJobInterests(response.data.jobInterests || []);
+            setReceiveNotifications(response.data.receiveNotifications ?? true);
+        } catch (err) {
+            console.error('Failed to fetch job interests', err);
         }
     };
 
@@ -54,10 +71,25 @@ const ApplicantProfile: React.FC = () => {
         setSkills(skills.filter(s => s !== skill));
     };
 
+    const handleAddJobInterest = () => {
+        if (jobInterestInput.trim() && !jobInterests.includes(jobInterestInput.trim())) {
+            setJobInterests([...jobInterests, jobInterestInput.trim()]);
+            setJobInterestInput('');
+        }
+    };
+
+    const handleRemoveJobInterest = (interest: string) => {
+        setJobInterests(jobInterests.filter(s => s !== interest));
+    };
+
     const handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.preventDefault();
-            handleAddSkill();
+            if (editingInterests) {
+                handleAddJobInterest();
+            } else {
+                handleAddSkill();
+            }
         }
     };
 
@@ -69,9 +101,22 @@ const ApplicantProfile: React.FC = () => {
             });
             setProfile({ ...formData, skills: skills.join(', ') });
             setEditMode(false);
-            alert('Profile updated successfully!');
+            notify.success('Profile updated successfully!');
         } catch (err) {
-            alert('Failed to update profile');
+            notify.error('Failed to update profile');
+        }
+    };
+
+    const handleSaveJobInterests = async () => {
+        try {
+            await applicantService.updateJobInterests({
+                jobInterests,
+                receiveNotifications
+            });
+            setEditingInterests(false);
+            notify.success('Job interests updated successfully!');
+        } catch (err) {
+            notify.error('Failed to update job interests');
         }
     };
 
@@ -79,6 +124,11 @@ const ApplicantProfile: React.FC = () => {
         setFormData(profile);
         setSkills(profile.skills ? profile.skills.split(', ') : []);
         setEditMode(false);
+    };
+
+    const handleCancelInterests = async () => {
+        await fetchJobInterests();
+        setEditingInterests(false);
     };
 
     if (loading) {
@@ -350,6 +400,127 @@ const ApplicantProfile: React.FC = () => {
                             )}
                         </div>
                     </section>
+
+                    {/* Job Interests & Notifications */}
+                    <section className="glass-card rounded-2xl p-8 border-white/5">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-xl font-black text-white uppercase tracking-wider flex items-center gap-3">
+                                <Bell size={24} className="text-teal-vibrant" />
+                                Job Interests & Notifications
+                            </h2>
+                            {!editingInterests && (
+                                <button
+                                    onClick={() => setEditingInterests(true)}
+                                    className="flex items-center gap-2 px-4 py-2 bg-indigo-electric text-white rounded-lg font-bold hover:bg-indigo-600 transition-all text-sm"
+                                >
+                                    <Edit2 size={16} />
+                                    Edit
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="space-y-6">
+                            {/* Job Interests */}
+                            <div>
+                                <label className="block text-sm font-bold text-slate-300 mb-3 uppercase tracking-wider">Skills You're Interested In</label>
+                                <p className="text-slate-400 text-sm mb-4">Add skills that match job opportunities you want to be notified about</p>
+                                {editingInterests ? (
+                                    <>
+                                        <div className="flex flex-wrap gap-2 mb-3">
+                                            {jobInterests.map((interest) => (
+                                                <span key={interest} className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-vibrant/20 text-teal-vibrant rounded-full text-sm font-bold border border-teal-vibrant/30">
+                                                    {interest}
+                                                    <button onClick={() => handleRemoveJobInterest(interest)} type="button" className="hover:text-white transition-colors">
+                                                        <X size={14} />
+                                                    </button>
+                                                </span>
+                                            ))}
+                                        </div>
+                                        <div className="flex gap-2 mb-4">
+                                            <input
+                                                className="flex-1 px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 focus:ring-2 focus:ring-teal-vibrant/50 focus:border-teal-vibrant transition-all text-white placeholder-slate-500 font-medium"
+                                                placeholder="e.g., React, Python, AWS (press Enter to add)"
+                                                type="text"
+                                                value={jobInterestInput}
+                                                onChange={(e) => setJobInterestInput(e.target.value)}
+                                                onKeyPress={(e) => {
+                                                    setEditingInterests(true);
+                                                    handleKeyPress(e);
+                                                }}
+                                            />
+                                            <button
+                                                onClick={handleAddJobInterest}
+                                                type="button"
+                                                className="px-4 py-2.5 bg-teal-vibrant text-dark-navy rounded-xl font-bold hover:bg-teal-400 transition-all"
+                                            >
+                                                <Plus size={20} />
+                                            </button>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="flex flex-wrap gap-2">
+                                        {jobInterests.length > 0 ? jobInterests.map((interest) => (
+                                            <span key={interest} className="px-3 py-1 bg-teal-vibrant/20 text-teal-vibrant rounded-full text-sm font-bold border border-teal-vibrant/30">
+                                                {interest}
+                                            </span>
+                                        )) : <p className="text-slate-400 font-medium px-4 py-2.5">No job interests added yet</p>}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Notification Preference */}
+                            <div className="border-t border-white/10 pt-6">
+                                <div className="flex items-center gap-4">
+                                    <div className="flex-1">
+                                        <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-1">Notification Preference</h3>
+                                        <p className="text-sm text-slate-400">Receive email alerts when jobs matching your interests are posted</p>
+                                    </div>
+                                    {editingInterests ? (
+                                        <button
+                                            onClick={() => setReceiveNotifications(!receiveNotifications)}
+                                            className={`px-6 py-2.5 rounded-xl font-bold transition-all ${
+                                                receiveNotifications
+                                                    ? 'bg-teal-vibrant text-dark-navy'
+                                                    : 'bg-slate-700 text-white'
+                                            }`}
+                                        >
+                                            {receiveNotifications ? 'Enabled' : 'Disabled'}
+                                        </button>
+                                    ) : (
+                                        <div className="px-4 py-2">
+                                            <span className={`px-4 py-2 rounded-xl font-bold text-sm ${
+                                                receiveNotifications
+                                                    ? 'bg-teal-vibrant/20 text-teal-vibrant'
+                                                    : 'bg-slate-700/20 text-slate-400'
+                                            }`}>
+                                                {receiveNotifications ? 'Enabled' : 'Disabled'}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Action Buttons */}
+                            {editingInterests && (
+                                <div className="border-t border-white/10 pt-6 flex gap-3 justify-end">
+                                    <button
+                                        onClick={handleCancelInterests}
+                                        className="flex items-center gap-2 px-6 py-3 bg-slate-700 text-white rounded-xl font-bold hover:bg-slate-600 transition-all uppercase tracking-wider"
+                                    >
+                                        <X size={18} />
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handleSaveJobInterests}
+                                        className="flex items-center gap-2 px-6 py-3 bg-teal-vibrant text-dark-navy rounded-xl font-bold hover:bg-teal-400 transition-all shadow-lg shadow-teal-vibrant/30 uppercase tracking-wider"
+                                    >
+                                        <Save size={18} />
+                                        Save Interests
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
@@ -357,3 +528,4 @@ const ApplicantProfile: React.FC = () => {
 };
 
 export default ApplicantProfile;
+

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using JobPortal.API.Data;
 using JobPortal.API.Models;
+using JobPortal.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -20,6 +21,9 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddDbContext<JobPortalDbContext>(options =>
     options.UseMySql(builder.Configuration.GetConnectionString("DefaultConnection"), 
         new MySqlServerVersion(new Version(8, 0, 0))));
+
+// Register Email Service
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 // Configure JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"];
@@ -45,10 +49,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReactApp",
-        policy => policy.WithOrigins("http://localhost:3000", "http://localhost:3001", "http://localhost:5173")
-                        .WithMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                        .WithHeaders("Content-Type", "Authorization")
-                        .AllowCredentials());
+        builder =>
+        {
+            builder
+                .WithOrigins("http://localhost:3000", "http://localhost:3001", "http://localhost:5173")
+                .AllowAnyMethod()
+                .AllowAnyHeader()
+                .AllowCredentials();
+        });
 });
 
 var app = builder.Build();
@@ -59,11 +67,15 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+else
+{
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
 app.UseStaticFiles();
-app.UseRouting();
+// CORS must be applied BEFORE routing when using AllowCredentials with specific origins
 app.UseCors("AllowReactApp");
+app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -241,7 +253,11 @@ static async Task SeedDatabase(JobPortalDbContext context)
         YearsOfExperienceRequired = 2,
         Description = "We're looking for an experienced full-stack developer to join our dynamic team. You'll work on modern web applications using the latest technologies.",
         MandatorySkills = "C#, JavaScript, React, Node.js, MongoDB",
-        RecruiterId = recruiter1.Id
+        RecruiterId = recruiter1.Id,
+        JobType = "Full-time",
+        WorkMode = "Hybrid",
+        IsApproved = true,
+        PostedDate = DateTime.UtcNow.AddDays(-10)
     };
 
     var job2 = new Job
@@ -251,7 +267,11 @@ static async Task SeedDatabase(JobPortalDbContext context)
         YearsOfExperienceRequired = 1,
         Description = "Join our data team to analyze complex datasets and build predictive models. Experience with machine learning is a plus.",
         MandatorySkills = "Python, SQL, Machine Learning, Tableau",
-        RecruiterId = recruiter2.Id
+        RecruiterId = recruiter2.Id,
+        JobType = "Full-time",
+        WorkMode = "On-site",
+        IsApproved = true,
+        PostedDate = DateTime.UtcNow.AddDays(-8)
     };
 
     var job3 = new Job
@@ -261,7 +281,11 @@ static async Task SeedDatabase(JobPortalDbContext context)
         YearsOfExperienceRequired = 3,
         Description = "Manage and optimize our cloud infrastructure. Experience with containerization and orchestration required.",
         MandatorySkills = "Docker, Kubernetes, AWS, Linux",
-        RecruiterId = recruiter2.Id
+        RecruiterId = recruiter2.Id,
+        JobType = "Full-time",
+        WorkMode = "Remote",
+        IsApproved = true,
+        PostedDate = DateTime.UtcNow.AddDays(-6)
     };
 
     var job4 = new Job
@@ -271,7 +295,11 @@ static async Task SeedDatabase(JobPortalDbContext context)
         YearsOfExperienceRequired = 1,
         Description = "Build beautiful and responsive user interfaces. Join our team and create amazing user experiences.",
         MandatorySkills = "JavaScript, React, CSS, HTML",
-        RecruiterId = recruiter1.Id
+        RecruiterId = recruiter1.Id,
+        JobType = "Full-time",
+        WorkMode = "Hybrid",
+        IsApproved = true,
+        PostedDate = DateTime.UtcNow.AddDays(-4)
     };
 
     var job5 = new Job
@@ -281,7 +309,11 @@ static async Task SeedDatabase(JobPortalDbContext context)
         YearsOfExperienceRequired = 2,
         Description = "Develop robust backend services using Spring Boot. Remote work opportunity available.",
         MandatorySkills = "Java, Spring Boot, MySQL, REST APIs",
-        RecruiterId = recruiter1.Id
+        RecruiterId = recruiter1.Id,
+        JobType = "Contract",
+        WorkMode = "Remote",
+        IsApproved = true,
+        PostedDate = DateTime.UtcNow.AddDays(-2)
     };
 
     context.Jobs.AddRange(job1, job2, job3, job4, job5);
@@ -329,30 +361,5 @@ static async Task SeedDatabase(JobPortalDbContext context)
     };
 
     context.Applications.AddRange(application1, application2, application3, application4, application5);
-    await context.SaveChangesAsync();
-
-    // Add Mock Interview Questions
-    var mockQuestions = new[]
-    {
-        new MockInterviewQuestion { JobId = job1.Id, Question = "Explain the difference between async/await and promises in JavaScript." },
-        new MockInterviewQuestion { JobId = job1.Id, Question = "How do you optimize React performance?" },
-        new MockInterviewQuestion { JobId = job1.Id, Question = "Describe your experience with REST APIs and microservices." },
-        
-        new MockInterviewQuestion { JobId = job2.Id, Question = "What is the difference between supervised and unsupervised learning?" },
-        new MockInterviewQuestion { JobId = job2.Id, Question = "How do you handle missing values in a dataset?" },
-        new MockInterviewQuestion { JobId = job2.Id, Question = "Explain overfitting and how to prevent it." },
-        
-        new MockInterviewQuestion { JobId = job3.Id, Question = "What is the difference between Docker and Kubernetes?" },
-        new MockInterviewQuestion { JobId = job3.Id, Question = "How do you manage secrets in a containerized environment?" },
-        new MockInterviewQuestion { JobId = job3.Id, Question = "Describe your CI/CD pipeline setup." },
-        
-        new MockInterviewQuestion { JobId = job4.Id, Question = "What are React hooks and why are they useful?" },
-        new MockInterviewQuestion { JobId = job4.Id, Question = "How do you handle state management in large React applications?" },
-        
-        new MockInterviewQuestion { JobId = job5.Id, Question = "Explain Spring Boot annotations and their purpose." },
-        new MockInterviewQuestion { JobId = job5.Id, Question = "How do you secure a Spring Boot REST API?" }
-    };
-
-    context.MockInterviewQuestions.AddRange(mockQuestions);
     await context.SaveChangesAsync();
 }

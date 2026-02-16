@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../services/api';
+import { notify } from '../../utils/notify';
 import {
     Building2,
     Mail,
@@ -105,10 +106,10 @@ const RecruiterRegister: React.FC = () => {
                 username: formData.username,
                 password: formData.password
             });
-            alert('Registration successful! Please wait for admin approval.');
+            notify.success('Registration successful! Please wait for admin approval.');
             navigate('/login');
         } catch (err: any) {
-            alert(err.response?.data || 'Registration failed');
+            notify.error(err.response?.data || 'Registration failed');
         } finally {
             setLoading(false);
         }
@@ -128,24 +129,6 @@ const RecruiterRegister: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-dark-navy flex flex-col">
-            {/* Header */}
-            <nav className="w-full bg-slate-900/50 border-b border-white/5 py-4 px-8 flex justify-between items-center sticky top-0 z-50 backdrop-blur-xl">
-                <div className="flex items-center gap-2">
-                    <div className="w-10 h-10 bg-indigo-electric rounded-xl flex items-center justify-center">
-                        <Building2 size={20} className="text-white" />
-                    </div>
-                    <span className="text-xl font-black text-white tracking-tight">
-                        HireSync<span className="text-indigo-electric">.</span>
-                    </span>
-                </div>
-                <div className="flex items-center gap-4">
-                    <span className="text-sm text-slate-400 font-medium">Already have a recruiter account?</span>
-                    <button onClick={() => navigate('/login')} className="text-sm font-bold text-indigo-electric hover:underline uppercase tracking-wider">
-                        Log in
-                    </button>
-                </div>
-            </nav>
-
             <main className="flex-grow flex flex-col items-center justify-center p-6 md:p-12">
                 {/* Progress Stepper */}
                 <div className="w-full max-w-3xl mb-10">

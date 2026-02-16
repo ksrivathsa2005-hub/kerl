@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { recruiterService } from '../../services/api';
+import { notify } from '../../utils/notify';
 import {
     Building2,
     Mail,
@@ -44,9 +45,9 @@ const RecruiterProfile: React.FC = () => {
             await recruiterService.updateProfile(formData);
             setProfile(formData);
             setEditMode(false);
-            alert('Profile updated successfully!');
+            notify.success('Profile updated successfully!');
         } catch (err) {
-            alert('Failed to update profile');
+            notify.error('Failed to update profile');
         }
     };
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService, applicantService } from '../../services/api';
+import { notify } from '../../utils/notify';
 import {
     User,
     Mail,
@@ -70,7 +71,7 @@ const ApplicantRegister: React.FC = () => {
         if (e.target.files && e.target.files[0]) {
             const file = e.target.files[0];
             if (file.size > 5 * 1024 * 1024) {
-                alert('File size must be less than 5MB');
+                notify.warning('File size must be less than 5MB');
                 return;
             }
             setResume(file);
@@ -121,18 +122,18 @@ const ApplicantRegister: React.FC = () => {
                         await applicantService.uploadResume(resume);
                     } catch (uploadErr) {
                         console.error('Resume upload failed', uploadErr);
-                        alert('Registration successful, but resume upload failed. You can upload it from your profile.');
+                        notify.warning('Registration successful, but resume upload failed. You can upload it from your profile.');
                     }
                 }
 
-                alert('Registration successful!');
+                notify.success('Registration successful!');
                 navigate('/applicant/dashboard');
             } else {
-                alert('Registration successful! Please log in.');
+                notify.success('Registration successful! Please log in.');
                 navigate('/login');
             }
         } catch (err: any) {
-            alert(err.response?.data || 'Registration failed');
+            notify.error(err.response?.data || 'Registration failed');
         } finally {
             setLoading(false);
         }
@@ -140,28 +141,6 @@ const ApplicantRegister: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-dark-navy">
-            {/* Navigation Header */}
-            <nav className="sticky top-0 z-50 bg-slate-900/50 border-b border-white/5 backdrop-blur-xl">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between h-16 items-center">
-                        <div className="flex items-center gap-2">
-                            <div className="bg-indigo-electric p-2 rounded-xl">
-                                <Briefcase size={20} className="text-white" />
-                            </div>
-                            <span className="text-xl font-black tracking-tight text-white">JobPortal</span>
-                        </div>
-                        <div className="flex items-center gap-4">
-                            <button onClick={() => navigate('/login')} className="text-sm font-medium text-slate-400 hover:text-white transition-colors">
-                                Sign In
-                            </button>
-                            <button onClick={() => navigate('/register-recruiter')} className="bg-indigo-electric text-white px-5 py-2 rounded-xl text-sm font-bold hover:bg-indigo-600 transition-all uppercase tracking-wider">
-                                Post a Job
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </nav>
-
             <main className="max-w-4xl mx-auto py-12 px-4 sm:px-6">
                 {/* Page Header */}
                 <div className="mb-10">
